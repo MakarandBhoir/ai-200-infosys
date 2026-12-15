@@ -1,0 +1,65 @@
+# BROKEN 1: the image tag v9 does not exist -> ImagePullBackOff.
+# Fix: kubectl set image deployment/day2-api api=acrai200demo02.azurecr.io/ai200/day2-api:v1
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: day2-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: day2-api
+  template:
+    metadata:
+      labels:
+        app: day2-api
+    spec:
+      containers:
+      - name: api
+        image: acrai200demo02.azurecr.io/ai200/day2-api:v9
+        ports:
+        - containerPort: 8080
+        envFrom:
+        - configMapRef:
+            name: api-config
+        env:
+        - name: API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: api-secret
+              key: api-key
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          periodSeconds: 5
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          failureThreshold: 3
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: api-data

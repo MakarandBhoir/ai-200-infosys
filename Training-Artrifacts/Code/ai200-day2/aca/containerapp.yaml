@@ -1,0 +1,40 @@
+# Container Apps: the "template" part of the app (what runs). A change here makes a new revision.
+# Apply with: az containerapp update -n api-ai200-day2 -g rg-ai200-day2 --yaml aca/containerapp.yaml
+# The container name must match the existing container (it is named after the app).
+# Edit the image if your registry name is not acrai200demo02.
+properties:
+  template:
+    containers:
+    - name: api-ai200-day2
+      image: acrai200demo02.azurecr.io/ai200/day2-api:v1
+      env:
+      - name: APP_ENV
+        value: production
+      - name: API_KEY
+        secretRef: api-key
+      resources:
+        cpu: 0.5
+        memory: 1Gi
+      probes:
+      - type: Startup
+        httpGet:
+          path: /health
+          port: 8080
+        initialDelaySeconds: 3
+        periodSeconds: 3
+        failureThreshold: 10
+      - type: Liveness
+        httpGet:
+          path: /health
+          port: 8080
+        periodSeconds: 10
+        failureThreshold: 3
+      - type: Readiness
+        httpGet:
+          path: /ready
+          port: 8080
+        periodSeconds: 5
+        failureThreshold: 3
+    scale:
+      minReplicas: 1
+      maxReplicas: 5

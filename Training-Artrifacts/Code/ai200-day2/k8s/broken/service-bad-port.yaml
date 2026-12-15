@@ -1,0 +1,14 @@
+# BROKEN 3: the selector is right, but targetPort 5000 is wrong (the app listens on 8080)
+# -> endpoints exist, but requests fail.
+# Fix: kubectl apply -f k8s/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: day2-api
+spec:
+  type: LoadBalancer
+  selector:
+    app: day2-api
+  ports:
+  - port: 80
+    targetPort: 5000

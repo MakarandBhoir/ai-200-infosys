@@ -1,0 +1,13 @@
+# BROKEN 2: the selector says day2-ap, but the pods are labelled day2-api -> no endpoints.
+# Fix: kubectl apply -f k8s/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: day2-api
+spec:
+  type: LoadBalancer
+  selector:
+    app: day2-ap
+  ports:
+  - port: 80
+    targetPort: 8080
