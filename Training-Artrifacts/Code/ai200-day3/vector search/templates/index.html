@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Semantic Product Search</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            color: #1a1a2e;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0078d4, #005a9e);
+            color: white;
+            padding: 1.5rem 2rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        header p {
+            margin-top: 0.4rem;
+            font-size: 0.95rem;
+            opacity: 0.85;
+        }
+
+        main {
+            max-width: 860px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            flex: 1;
+            width: 100%;
+        }
+
+        .search-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.8rem;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .search-form input[type="text"] {
+            flex: 1;
+            padding: 0.7rem 1rem;
+            border: 2px solid #d0d7de;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-form input[type="text"]:focus {
+            border-color: #0078d4;
+        }
+
+        .search-form button {
+            padding: 0.7rem 1.4rem;
+            background: #0078d4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .search-form button:hover {
+            background: #005a9e;
+        }
+
+        .hint {
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .config-value {
+            margin-top: 0.9rem;
+            padding: 0.75rem 0.9rem;
+            background: #f8fafc;
+            border: 1px solid #dbe4ee;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #334155;
+            word-break: break-all;
+        }
+
+        .config-value strong {
+            color: #0078d4;
+        }
+
+        .hint span {
+            font-style: italic;
+        }
+
+        .error-box {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            border-radius: 8px;
+            padding: 1rem 1.2rem;
+            color: #b91c1c;
+            margin-bottom: 1.5rem;
+        }
+
+        .results-header {
+            font-size: 1rem;
+            color: #374151;
+            margin-bottom: 1rem;
+        }
+
+        .results-header strong {
+            color: #0078d4;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.07);
+            border-left: 4px solid #0078d4;
+            transition: box-shadow 0.2s;
+        }
+
+        .result-card:hover {
+            box-shadow: 0 4px 16px rgba(0, 120, 212, 0.15);
+        }
+
+        .result-card .product-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        .result-card .product-category {
+            display: inline-block;
+            margin-top: 0.3rem;
+            font-size: 0.78rem;
+            background: #e0f0ff;
+            color: #0078d4;
+            border-radius: 20px;
+            padding: 0.15rem 0.65rem;
+            font-weight: 500;
+        }
+
+        .result-card .product-description {
+            margin-top: 0.6rem;
+            font-size: 0.92rem;
+            color: #4b5563;
+            line-height: 1.55;
+        }
+
+        .result-card .score-row {
+            margin-top: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .score-label {
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+
+        .score-bar-bg {
+            flex: 1;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0078d4, #00bcf2);
+            border-radius: 3px;
+        }
+
+        .score-value {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #0078d4;
+            min-width: 42px;
+            text-align: right;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #6b7280;
+            padding: 2rem;
+            font-size: 0.95rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.2rem;
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Semantic Product Search</h1>
+        <p>Powered by Azure OpenAI Embeddings &amp; Azure Cosmos DB Vector Search</p>
+    </header>
+
+    <main>
+        <div class="search-card">
+            <form class="search-form" method="POST" action="/">
+                <input type="text" name="query" placeholder="e.g. portable computer for work trips"
+                    value="{{ query | e }}" required autofocus />
+                <button type="submit">Search</button>
+            </form>
+            <p class="hint">
+                Try natural language queries like
+                <span>"lightweight laptop for students"</span> or
+                <span>"coding laptop with good battery life"</span>.
+            </p>
+            <div class="config-value">
+                <strong>Using Cosmos Endpoint:</strong> {{ cosmos_endpoint | e }}
+            </div>
+        </div>
+
+        {% if error %}
+        <div class="error-box">
+            <strong>Error:</strong> {{ error | e }}
+        </div>
+        {% endif %}
+
+        {% if results %}
+        <p class="results-header">
+            Found <strong>{{ results | length }}</strong> result(s) for <strong>"{{ query | e }}"</strong>
+        </p>
+
+        {% for item in results %}
+        {% set score = item.get('similarity_score', 1) %}
+        {# VectorDistance = 0 means identical; convert to a 0-1 similarity for the bar #}
+        {% set bar_pct = [(1 - score) * 100, 0] | max %}
+        <div class="result-card">
+            <div class="product-name">{{ item.get('name', 'Unknown') | e }}</div>
+            <span class="product-category">{{ item.get('category', 'General') | e }}</span>
+            <p class="product-description">{{ item.get('description', '') | e }}</p>
+            <div class="score-row">
+                <span class="score-label">Similarity</span>
+                <div class="score-bar-bg">
+                    <div class="score-bar-fill" style="width: {{ bar_pct | round(1) }}%"></div>
+                </div>
+                <span class="score-value">{{ "%.4f" | format(score) }}</span>
+            </div>
+        </div>
+        {% endfor %}
+
+        {% elif request.method == 'POST' and query and not error %}
+        <p class="no-results">No products found for your query. Try different keywords.</p>
+        {% endif %}
+    </main>
+
+    <footer>Azure OpenAI + Cosmos DB &mdash; Semantic Search Demo</footer>
+
+</body>
+
+</html>

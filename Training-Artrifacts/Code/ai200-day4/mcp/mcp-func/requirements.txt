@@ -1,0 +1,4 @@
+azure-functions>=1.24.0
+azure-servicebus
+azure-cosmos
+openai

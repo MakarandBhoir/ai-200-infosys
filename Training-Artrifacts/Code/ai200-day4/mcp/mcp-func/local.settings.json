@@ -1,0 +1,15 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "AzureWebJobsStorage": "",
+    "AzureWebJobsSecretStorageType": "Files",
+    "SERVICEBUS_CONNECTION_STR": "Key",
+    "SERVICEBUS_QUEUE_NAME": "orders",
+    "AZURE_OPENAI_API_KEY": "Key",
+    "AZURE_OPENAI_ENDPOINT": "https://infosys-ai200-resource.services.ai.azure.com",
+    "EMBEDDING_DEPLOYMENT": "text-embedding-3-small",
+    "COSMOS_ENDPOINT": "https://infosys-cosmos-account.documents.azure.com:443/",
+    "COSMOS_KEY": "Key=="
+  }
+}
